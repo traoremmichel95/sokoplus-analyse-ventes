@@ -1,0 +1,29 @@
+# Secrets : ne JAMAIS publier
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Excel / Office : fichiers temporaires
+~$*.xlsx
+~$*.docx
+*.tmp
+
+# Power BI : sauvegardes automatiques
+*.pbix.bak
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Power BI : cache local et reglages personnels
+**/.pbi/
+
+# Copies de travail inutiles dans le depot
+_archives_zip/
+_brief/
