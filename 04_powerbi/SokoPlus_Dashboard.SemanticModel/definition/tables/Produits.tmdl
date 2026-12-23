@@ -1,0 +1,53 @@
+/// Catalogue des 48 produits
+table Produits
+	lineageTag: 4f466f2c-6b5a-4944-a382-cc6e2ca9f458
+
+	column produit_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: a9fc03fb-8a23-4a4f-a890-e9853aca7276
+		summarizeBy: none
+		sourceColumn: produit_id
+
+	column nom_produit
+		dataType: string
+		lineageTag: 4b4f9e18-37ba-48bc-a082-f1316ea5f185
+		summarizeBy: none
+		sourceColumn: nom_produit
+
+	column categorie
+		dataType: string
+		lineageTag: a849c678-a719-41cc-b5f0-3ffcdb072938
+		summarizeBy: none
+		sourceColumn: categorie
+
+	column fournisseur
+		dataType: string
+		lineageTag: 7c44c995-200d-4a2e-86a6-78f15ef2a6bb
+		summarizeBy: none
+		sourceColumn: fournisseur
+
+	column prix_achat_catalogue
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 38684020-f913-4e41-8a0b-e8ecac4004e4
+		summarizeBy: none
+		sourceColumn: prix_achat_catalogue
+
+	column prix_vente_catalogue
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 67a3e60a-c7b5-4456-bdd4-3bab416c11e2
+		summarizeBy: none
+		sourceColumn: prix_vente_catalogue
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="analytics",Item="v_produits"]}[Data]
+				in
+				    Donnees
+

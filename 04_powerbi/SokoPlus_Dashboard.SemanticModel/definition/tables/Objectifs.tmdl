@@ -1,0 +1,43 @@
+/// Objectif de CA net par pays et par mois, 2026 uniquement
+table Objectifs
+	lineageTag: 1ab83850-981a-4619-91d2-0ee1476ee667
+
+	column pays
+		dataType: string
+		isHidden
+		lineageTag: 585483bf-81dc-497e-9e5c-74f159f5bc50
+		summarizeBy: none
+		sourceColumn: pays
+
+	column ville
+		dataType: string
+		isHidden
+		lineageTag: 948171e3-f779-4d39-b104-c21a99e16ea7
+		summarizeBy: none
+		sourceColumn: ville
+
+	column mois
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: f844d261-e42f-4ca7-bd7e-4840f94092fa
+		summarizeBy: none
+		sourceColumn: mois
+
+	column objectif_ca
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 2f15560d-eb03-4c62-b511-79be9f16f25f
+		summarizeBy: none
+		sourceColumn: objectif_ca
+
+	partition Objectifs = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="analytics",Item="v_objectifs"]}[Data]
+				in
+				    Donnees
+

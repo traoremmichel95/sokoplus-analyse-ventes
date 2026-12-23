@@ -1,0 +1,52 @@
+/// Une ligne = un client. Email volontairement absent
+table Clients
+	lineageTag: a132c62a-68a4-4a57-88b9-183e94ea3496
+
+	column client_id
+		dataType: string
+		isKey
+		lineageTag: 8f8a6e29-31f7-4b76-8d4f-6d3f69c2055b
+		summarizeBy: none
+		sourceColumn: client_id
+
+	column nom_client
+		dataType: string
+		lineageTag: a682979e-60c7-47c2-bc9f-14d45869eae8
+		summarizeBy: none
+		sourceColumn: nom_client
+
+	column type_client
+		dataType: string
+		lineageTag: fcac9a15-681a-4c6c-93ad-61d04e8273db
+		summarizeBy: none
+		sourceColumn: type_client
+
+	column ville
+		dataType: string
+		lineageTag: 9d174b6f-8e9f-4a50-8704-b5ff023dc384
+		summarizeBy: none
+		sourceColumn: ville
+
+	column pays
+		dataType: string
+		isHidden
+		lineageTag: e7823912-cc47-4ddc-a9e9-474e9d2d249e
+		summarizeBy: none
+		sourceColumn: pays
+
+	column date_inscription
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 328f9ee2-e01b-4cf0-a401-346b4993ceff
+		summarizeBy: none
+		sourceColumn: date_inscription
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="analytics",Item="v_clients"]}[Data]
+				in
+				    Donnees
+

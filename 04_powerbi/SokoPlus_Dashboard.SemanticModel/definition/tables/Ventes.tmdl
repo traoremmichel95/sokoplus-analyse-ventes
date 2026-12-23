@@ -1,0 +1,128 @@
+/// Une ligne = un produit vendu dans une commande livrée, 2025-2026
+table Ventes
+	lineageTag: 5152ae94-d8b2-4bbf-b399-b0a033eea15b
+
+	column ligne_id
+		dataType: int64
+		isHidden
+		lineageTag: 095b4083-6a8f-41fc-beb1-e54c664bcee4
+		summarizeBy: none
+		sourceColumn: ligne_id
+
+	column commande_id
+		dataType: string
+		isHidden
+		lineageTag: b0ffd586-c7d6-4fe1-bc49-f5bff2062ae9
+		summarizeBy: none
+		sourceColumn: commande_id
+
+	column date_commande
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 575724bd-588e-445a-a978-5e9f90c79c93
+		summarizeBy: none
+		sourceColumn: date_commande
+
+	column client_id
+		dataType: string
+		isHidden
+		lineageTag: e4a6fefb-852e-4c4f-acd6-51799c9dcbec
+		summarizeBy: none
+		sourceColumn: client_id
+
+	column produit_id
+		dataType: string
+		isHidden
+		lineageTag: b7ef71e0-908b-4070-8556-879950f364bc
+		summarizeBy: none
+		sourceColumn: produit_id
+
+	/// Canal de vente : Commercial terrain, WhatsApp ou Site web
+	column canal
+		dataType: string
+		lineageTag: c5433bd7-9747-4701-8b58-8d04227c4c8f
+		summarizeBy: none
+		sourceColumn: canal
+
+	column quantite
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: de003b2b-9793-4d34-8f4b-446dd855988e
+		summarizeBy: none
+		sourceColumn: quantite
+
+	column prix_unitaire
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 9fe87032-b6ce-47a7-b9c9-c79653be57eb
+		summarizeBy: none
+		sourceColumn: prix_unitaire
+
+	column cout_unitaire
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 267bc802-612a-4e64-b9f2-df3c26d39ec1
+		summarizeBy: none
+		sourceColumn: cout_unitaire
+
+	column remise_pct
+		dataType: decimal
+		isHidden
+		formatString: 0.0%
+		lineageTag: 9b221b81-14f7-4beb-aeb8-3cf510c7ff30
+		summarizeBy: none
+		sourceColumn: remise_pct
+
+	column ca_brut
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: d9150293-05f1-4a0b-9001-7a5c87c6fb54
+		summarizeBy: none
+		sourceColumn: ca_brut
+
+	column montant_remise
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 7b5c42c3-563f-467a-b3bc-6584afabb67a
+		summarizeBy: none
+		sourceColumn: montant_remise
+
+	column ca_net
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 265462ee-126a-4a97-b095-b19f2e439682
+		summarizeBy: none
+		sourceColumn: ca_net
+
+	column cout_total
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: d604225e-6225-4819-84cf-b2d9773953fc
+		summarizeBy: none
+		sourceColumn: cout_total
+
+	column marge_brute
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: 7655dfab-1eec-4286-92a3-83110bdf0db1
+		summarizeBy: none
+		sourceColumn: marge_brute
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="analytics",Item="v_ventes"]}[Data]
+				in
+				    Donnees
+

@@ -1,0 +1,55 @@
+/// Segmentation RFM calculée par le notebook Python
+table Segments
+	lineageTag: 2bb72207-d319-46f1-9135-4db7e406a413
+
+	column client_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: ccafbe67-060b-4272-b42f-3449fd17153b
+		summarizeBy: none
+		sourceColumn: client_id
+
+	/// Jours depuis la dernière commande, au 01/01/2027
+	column recence_j
+		dataType: int64
+		lineageTag: 4d914662-ffa0-4eff-b657-7df100659824
+		summarizeBy: none
+		sourceColumn: recence_j
+
+	/// Nombre de commandes livrées 2025-2026
+	column frequence
+		dataType: int64
+		lineageTag: a8d1c4c2-4836-4f58-9bed-66fd9ea92b48
+		summarizeBy: none
+		sourceColumn: frequence
+
+	/// CA net 2025-2026 du client
+	column montant
+		dataType: decimal
+		formatString: #,0 "$"
+		lineageTag: af3adc40-ad9b-4b0f-9d52-213b6c0a3753
+		summarizeBy: none
+		sourceColumn: montant
+
+	column score_rfm
+		dataType: string
+		lineageTag: e94ab1ca-4c47-4b55-9de3-c138e7c4db1f
+		summarizeBy: none
+		sourceColumn: score_rfm
+
+	column segment
+		dataType: string
+		lineageTag: 10bdd89e-05e9-4b18-805c-3bbb95cd901c
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="analytics",Item="segments_clients"]}[Data]
+				in
+				    Donnees
+

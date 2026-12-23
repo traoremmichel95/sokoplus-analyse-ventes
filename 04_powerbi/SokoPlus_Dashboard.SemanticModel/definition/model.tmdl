@@ -1,0 +1,24 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Ventes","Clients","Produits","Objectifs","Segments","Serveur","Base"]
+
+ref table Ventes
+ref table Clients
+ref table Produits
+ref table Objectifs
+ref table Segments
+ref table Date
+ref table Pays
+ref table _Mesures
+

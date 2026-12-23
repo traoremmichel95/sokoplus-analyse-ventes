@@ -1,0 +1,75 @@
+/// Table de dates continue, 2025-2026
+table Date
+	lineageTag: d329513a-d8a7-4122-919b-d179fe801242
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: e51dc988-4ae8-4b78-ac81-b5b50a92514a
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 2668f148-1ec7-4745-a998-f6951ff45f66
+		summarizeBy: none
+		sourceColumn: [Année]
+
+	column Trimestre
+		dataType: string
+		lineageTag: 3bf53fa0-5562-41a2-8e69-c205af11a5fc
+		summarizeBy: none
+		sourceColumn: [Trimestre]
+
+	column 'Année Trimestre'
+		dataType: string
+		lineageTag: a7665faa-7359-4eac-a4e9-03b5509e35da
+		summarizeBy: none
+		sourceColumn: [Année Trimestre]
+
+	column 'N° Mois'
+		dataType: int64
+		isHidden
+		lineageTag: 1b540a83-cac3-4c4e-8a0a-0eae21f94502
+		summarizeBy: none
+		sourceColumn: [N° Mois]
+
+	column Mois
+		dataType: string
+		lineageTag: ba2ae10a-4537-417b-99fb-caa1460701a5
+		summarizeBy: none
+		sourceColumn: [Mois]
+		sortByColumn: 'N° Mois'
+
+	column 'Début Mois'
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 085e4a7a-4743-49f4-925e-66da860e1a9f
+		summarizeBy: none
+		sourceColumn: [Début Mois]
+
+	column 'Mois Année'
+		dataType: string
+		lineageTag: 7e3f28e6-3618-4997-8ac3-d0b35687a220
+		summarizeBy: none
+		sourceColumn: [Mois Année]
+		sortByColumn: 'Début Mois'
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+				    "Année", YEAR ( [Date] ),
+				    "Trimestre", "T" & QUARTER ( [Date] ),
+				    "Année Trimestre", YEAR ( [Date] ) & "-T" & QUARTER ( [Date] ),
+				    "N° Mois", MONTH ( [Date] ),
+				    "Mois", FORMAT ( [Date], "mmm", "fr-FR" ),
+				    "Début Mois", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				    "Mois Année", FORMAT ( [Date], "mmm yyyy", "fr-FR" )
+				)
+

@@ -1,0 +1,15 @@
+/// Filtre commun aux ventes (via Clients) et aux objectifs
+table Pays
+	lineageTag: bf25aacf-d1fc-4ebc-a90d-bb250167c03d
+
+	column pays
+		dataType: string
+		lineageTag: 905f3876-41bc-4b77-ad76-3a5810fa16e6
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Clients[pays]
+
+	partition Pays = calculated
+		mode: import
+		source = DISTINCT ( Clients[pays] )
+

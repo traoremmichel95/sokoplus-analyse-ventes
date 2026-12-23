@@ -1,0 +1,12 @@
+/// Serveur PostgreSQL 19, port 5432
+expression Serveur = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1f4bf691-7b8b-4c5e-9063-1df8e6bc4479
+
+	annotation PBI_ResultType = Text
+
+/// Base du projet
+expression Base = "sokoplus" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: be5b5a7c-afef-4e0f-a6f3-b56f428a9e56
+
+	annotation PBI_ResultType = Text
+

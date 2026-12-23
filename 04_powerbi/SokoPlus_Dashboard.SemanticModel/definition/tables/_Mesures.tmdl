@@ -1,0 +1,168 @@
+/// Table qui range les mesures du rapport
+table _Mesures
+	lineageTag: e1cb478b-b66d-44c5-b4b9-c8d61d5d13db
+
+	/// Quantité × prix unitaire, avant remise
+	measure 'CA Brut' = SUM ( Ventes[ca_brut] )
+		formatString: #,0 "$"
+		displayFolder: Ventes
+		lineageTag: 231ceeaf-0538-4240-9cae-6aaf726f64aa
+
+	/// Montant total des remises accordées
+	measure Remises = SUM ( Ventes[montant_remise] )
+		formatString: #,0 "$"
+		displayFolder: Ventes
+		lineageTag: f5a0f471-bd41-4fd4-bbb6-744bcae4b8d8
+
+	/// CA brut moins les remises. Contrôle : 2 166 163 $ en 2026
+	measure 'CA Net' = SUM ( Ventes[ca_net] )
+		formatString: #,0 "$"
+		displayFolder: Ventes
+		lineageTag: 094fef27-d998-45c6-b13e-7fed68cfc924
+
+	/// Commandes livrées distinctes
+	measure 'Nb Commandes' = DISTINCTCOUNT ( Ventes[commande_id] )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 41cbea3c-9c23-40c3-a18d-729c49f7b589
+
+	/// Clients ayant au moins une commande livrée sur la période
+	measure 'Clients Actifs' = DISTINCTCOUNT ( Ventes[client_id] )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 9498534c-ccbf-4d90-923c-829702905384
+
+	/// CA net par commande
+	measure 'Panier Moyen' = DIVIDE ( [CA Net], [Nb Commandes] )
+		formatString: #,0.00 "$"
+		displayFolder: Ventes
+		lineageTag: b9838858-a909-427f-9ec6-a2537eac3fcf
+
+	/// CA net moins le coût des produits
+	measure 'Marge Brute' = SUM ( Ventes[marge_brute] )
+		formatString: #,0 "$"
+		displayFolder: Marge
+		lineageTag: 968ed849-7d3c-408d-a22a-4774ec71c18e
+
+	/// Marge brute ÷ CA net
+	measure 'Taux de Marge' = DIVIDE ( [Marge Brute], [CA Net] )
+		formatString: 0.0%
+		displayFolder: Marge
+		lineageTag: a00df4f4-9c59-4099-9591-c309647fb99c
+
+	/// Remises ÷ CA brut
+	measure 'Taux de Remise' = DIVIDE ( [Remises], [CA Brut] )
+		formatString: 0.0%
+		displayFolder: Marge
+		lineageTag: 365e89c2-67ee-4fc1-b37b-ada2587cd3dd
+
+	/// CA net de la même période un an plus tôt
+	measure 'CA N-1' = CALCULATE ( [CA Net], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0 "$"
+		displayFolder: Évolution
+		lineageTag: 33e3c7a2-809f-4cb1-8260-0b485d09e266
+
+	/// Marge brute de la même période un an plus tôt
+	measure 'Marge N-1' = CALCULATE ( [Marge Brute], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0 "$"
+		displayFolder: Évolution
+		lineageTag: 6946a16c-936a-4cf7-9fc6-79bd187a9285
+
+	/// Taux de marge de la même période un an plus tôt
+	measure 'Taux de Marge N-1' = CALCULATE ( [Taux de Marge], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: 0.0%
+		displayFolder: Évolution
+		lineageTag: 7ceef451-9ecf-4643-b48a-c87e3123d144
+
+	/// Progression du CA net par rapport à N-1
+	measure 'Évol CA %' = DIVIDE ( [CA Net] - [CA N-1], [CA N-1] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Évolution
+		lineageTag: 439d6388-7f6f-4861-8f35-ec67953a8401
+
+	/// Progression de la marge brute par rapport à N-1
+	measure 'Évol Marge %' = DIVIDE ( [Marge Brute] - [Marge N-1], [Marge N-1] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Évolution
+		lineageTag: 18558fd5-5c8c-47de-8163-6dadf18b3d38
+
+	/// Différence de taux en points, et non en %
+	measure 'Écart Taux de Marge (pts)' =
+			VAR Precedent = [Taux de Marge N-1]
+			RETURN
+			    IF ( NOT ISBLANK ( Precedent ), 100 * ( [Taux de Marge] - Precedent ) )
+		formatString: +0.00" pt";-0.00" pt";0.00" pt"
+		displayFolder: Évolution
+		lineageTag: dabffe07-8973-4718-b993-34c3e50fdfc7
+
+	/// Objectif de CA net. Vide si un canal est filtré : les objectifs ne sont pas fixés par canal
+	measure 'Objectif CA' =
+			IF (
+			    NOT ISFILTERED ( Ventes[canal] ),
+			    SUM ( Objectifs[objectif_ca] )
+			)
+		formatString: #,0 "$"
+		displayFolder: Objectifs
+		lineageTag: ad739cc4-0fc9-4a02-8ca5-67eea4760888
+
+	/// CA net réalisé ÷ objectif, sur les mois ayant un objectif
+	measure 'Atteinte Objectif %' =
+			-- Le CA est limité aux mois qui ont un objectif (2026), sinon 2025 gonflerait le taux
+			VAR Realise =
+			    CALCULATE (
+			        [CA Net],
+			        KEEPFILTERS ( TREATAS ( VALUES ( Objectifs[mois] ), 'Date'[Début Mois] ) )
+			    )
+			RETURN
+			    DIVIDE ( Realise, [Objectif CA] )
+		formatString: 0.0%
+		displayFolder: Objectifs
+		lineageTag: 4d5b5ec2-286a-4ee5-aaed-533e0a6798ed
+
+	/// Clients segmentés (au moins une vente retenue)
+	measure 'Nb Clients' = COUNTROWS ( Segments )
+		formatString: #,0
+		displayFolder: Clients
+		lineageTag: d22de7b3-9b25-45cd-b264-d7efb8fdc184
+
+	/// CA net 2025-2026 des clients ; ne dépend pas de la période choisie
+	measure 'Montant Clients' = SUM ( Segments[montant] )
+		formatString: #,0 "$"
+		displayFolder: Clients
+		lineageTag: 3f5eabf7-bc6e-4ff8-bde6-74c2d6c673f0
+
+	/// Clients du segment RFM « À risque »
+	measure 'Clients à Risque' = CALCULATE ( [Nb Clients], KEEPFILTERS ( Segments[segment] = "À risque" ) )
+		formatString: #,0
+		displayFolder: Clients
+		lineageTag: 6889808b-e99e-4eda-ac57-02a2ff80f4b7
+
+	/// CA net 2025-2026 des clients « À risque »
+	measure 'Montant à Risque' = CALCULATE ( [Montant Clients], KEEPFILTERS ( Segments[segment] = "À risque" ) )
+		formatString: #,0 "$"
+		displayFolder: Clients
+		lineageTag: 1d8d84bd-9e42-4c0d-8b4d-bbe934df544f
+
+	/// Clients du segment RFM « Perdus »
+	measure 'Clients Perdus' = CALCULATE ( [Nb Clients], KEEPFILTERS ( Segments[segment] = "Perdus" ) )
+		formatString: #,0
+		displayFolder: Clients
+		lineageTag: dc912ece-56b7-4fa6-bdf6-8161d53563f8
+
+	/// CA net 2025-2026 des clients « Perdus »
+	measure 'Montant Perdus' = CALCULATE ( [Montant Clients], KEEPFILTERS ( Segments[segment] = "Perdus" ) )
+		formatString: #,0 "$"
+		displayFolder: Clients
+		lineageTag: 34864921-c232-49ca-818a-4f4de68ca108
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 33d6cdbc-9e68-401b-a29d-8d30b95df1f8
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW ( "Colonne", BLANK () )
+

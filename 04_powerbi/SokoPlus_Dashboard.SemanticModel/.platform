@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SokoPlus_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01faa5c5-9256-4a6f-a749-d61b4fb89061"
+  }
+}
